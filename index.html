@@ -86,7 +86,8 @@ button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;
   <button onclick="buyCrypto()">BUY</button>
 
 <button onclick="sellCrypto()">SELL</button>
-  
+  <h2>My Portfolio</h2>
+<div id="portfolio"></div>
   <p id="tradeMessage"></p>
 </div>
   
@@ -139,7 +140,8 @@ async function joinGame() {
   document.getElementById("teamTitle").textContent = name + " Dashboard";
 
   await loadTeamBalance();
-  showMarket();
+showMarket();
+await loadPortfolio();
 }
 
 
@@ -222,6 +224,36 @@ async function sellCrypto() {
   message.textContent = data;
   document.getElementById("tradeQuantity").value = "";
   await loadTeamBalance();
+}
+ 
+async function loadPortfolio() {
+  const portfolio = document.getElementById("portfolio");
+  portfolio.textContent = "Loading portfolio...";
+
+  const { data, error } = await supabaseClient.rpc("get_portfolio_secure", {
+    p_token: currentSessionToken
+  });
+
+  if (error) {
+    portfolio.textContent = error.message;
+    return;
+  }
+
+  portfolio.innerHTML = data.map(item => `
+    <div class="coin">
+      <span>
+        ${item.asset_name} (${item.symbol})
+        <br>
+        Quantity: ${Number(item.quantity).toLocaleString("en-US")}
+      </span>
+      <strong>
+        $${Number(item.market_value).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        })}
+      </strong>
+    </div>
+  `).join("");
 }
   
 </script>
