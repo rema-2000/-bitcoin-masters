@@ -81,6 +81,7 @@ const coins=[
 ];
 
 
+
 async function joinGame() {
   const name = document.getElementById("teamName").value.trim();
   const code = document.getElementById("teamCode").value.trim();
@@ -93,29 +94,30 @@ async function joinGame() {
 
   message.textContent = "Checking team...";
 
-  const { data, error } = await supabaseClient.rpc("login_team", {
+  const { data, error } = await supabaseClient.rpc("login_team_secure", {
     p_name: name,
     p_access_code: code
   });
 
   if (error) {
-    message.textContent = "Invalid team name or access code.";
+    message.textContent = error.message;
     return;
   }
 
-  currentTeamId = data;
+  currentSessionToken = data.session_token;
 
   document.getElementById("login").style.display = "none";
   document.getElementById("game").style.display = "block";
   document.getElementById("teamTitle").textContent = name + " Dashboard";
 
   await loadTeamBalance();
-showMarket();
+  showMarket();
 }
 
+
 async function loadTeamBalance() {
-  const { data, error } = await supabaseClient.rpc("get_team_balance", {
-    p_team_id: currentTeamId
+  const { data, error } = await supabaseClient.rpc("get_team_balance_secure", {
+    p_token: currentSessionToken
   });
 
   if (error) {
