@@ -85,6 +85,8 @@ button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;
 
   <button onclick="buyCrypto()">BUY</button>
 
+<button onclick="sellCrypto()">SELL</button>
+  
   <p id="tradeMessage"></p>
 </div>
   
@@ -179,6 +181,34 @@ async function buyCrypto() {
   message.textContent = "Processing purchase...";
 
   const { data, error } = await supabaseClient.rpc("buy_asset_secure", {
+    p_token: currentSessionToken,
+    p_asset_symbol: symbol,
+    p_quantity: quantity
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = data;
+  document.getElementById("tradeQuantity").value = "";
+  await loadTeamBalance();
+}
+  
+async function sellCrypto() {
+  const symbol = document.getElementById("assetSelect").value;
+  const quantity = Number(document.getElementById("tradeQuantity").value);
+  const message = document.getElementById("tradeMessage");
+
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    message.textContent = "Enter a valid quantity.";
+    return;
+  }
+
+  message.textContent = "Processing sale...";
+
+  const { data, error } = await supabaseClient.rpc("sell_asset_secure", {
     p_token: currentSessionToken,
     p_asset_symbol: symbol,
     p_quantity: quantity
