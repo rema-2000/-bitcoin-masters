@@ -59,10 +59,17 @@ button {
 <input id="teamCode" type="text" placeholder="Team Access Code">
 <button onclick="createTeam()">CREATE TEAM</button>
 <p id="teamMessage"></p>
-  </div>
-  </div>
-  <p id="message"></p>
 </div>
+
+<hr>
+<h2>Game Control</h2>
+<p>Game Duration: 15 Minutes</p>
+<button onclick="startGame()">START GAME</button>
+<p id="gameMessage"></p>
+
+</div>
+<p id="message"></p>
+  </div>
 
 <script>
 const SUPABASE_URL = "https://joegjyiflzfcftwccfrn.supabase.co";
@@ -140,7 +147,21 @@ async function createTeam() {
   message.textContent = "Team created successfully!";
   document.getElementById("teamName").value = "";
   document.getElementById("teamCode").value = "";
-}
+} 
+  async function startGame() {
+  const message = document.getElementById("gameMessage");
+
+  message.textContent = "Starting game...";
+
+  const { data, error } = await supabaseClient.rpc("start_game");
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Game started successfully!";
+  }
       </script> 
 </body>
 </html>
