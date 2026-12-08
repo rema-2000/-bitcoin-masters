@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitcoin Masters - Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101820;
+  color: white;
+  text-align: center;
+  padding: 30px 15px;
+}
+.container {
+  max-width: 420px;
+  margin: 40px auto;
+  background: #1d2a35;
+  padding: 25px;
+  border-radius: 12px;
+}
+input, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  border-radius: 7px;
+  border: none;
+  font-size: 16px;
+}
+button {
+  background: #f0b90b;
+  color: #101820;
+  font-weight: bold;
+}
+#message { color: #f0b90b; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Bitcoin Masters</h1>
+  <h2>Manager Login</h2>
+
+  <div id="loginBox">
+    <input id="email" type="email" placeholder="Manager Email">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="login()">LOGIN</button>
+  </div>
+
+  <div id="adminBox" hidden>
+    <h2>Welcome, Manager</h2>
+    <p>Admin access verified.</p>
+    <button onclick="logout()">LOG OUT</button>
+  </div>
+
+  <p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://joegjyiflzfcftwccfrn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_g1emACvAtpAoQ8-4vROA3A_U0J8nPcB";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  message.textContent = "Checking login...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  const { data: isAdmin, error: adminError } =
+    await supabaseClient.rpc("is_admin");
+
+  if (adminError || isAdmin !== true) {
+    await supabaseClient.auth.signOut();
+    message.textContent = "This account is not authorized as manager.";
+    return;
+  }
+
+  document.getElementById("loginBox").hidden = true;
+  document.getElementById("adminBox").hidden = false;
+  message.textContent = "Login successful.";
+}
+
+async function logout() {
+  await supabaseClient.auth.signOut();
+  document.getElementById("loginBox").hidden = false;
+  document.getElementById("adminBox").hidden = true;
+  document.getElementById("password").value = "";
+  document.getElementById("message").textContent = "Logged out.";
+}
+</script>
+</body>
+</html>
