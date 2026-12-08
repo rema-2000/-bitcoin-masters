@@ -48,11 +48,16 @@ const supabaseClient = window.supabase.createClient(
   if (remaining === 0) {
     timer.textContent = "GAME OVER";
   }
-}
 
 setInterval(updateGameTimer, 1000);
 updateGameTimer();
-</script>
+  setInterval(async () => {
+  await loadMarketPrices();
+  showMarket();
+  await loadLatestNews();
+}, 10000);
+</script> 
+  
 
 <style>
 *{box-sizing:border-box}
