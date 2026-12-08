@@ -8,7 +8,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
+<script> 
+  let currentTeamId = null;
 const SUPABASE_URL = "https://joegjyiflzfcftwccfrn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_g1emACvAtpAoQ8-4vROA3A_U0J8nPcB";
 
@@ -79,6 +80,7 @@ const coins=[
 {name:"Cardano",symbol:"ADA",price:0.5}
 ];
 
+
 async function joinGame() {
   const name = document.getElementById("teamName").value.trim();
   const code = document.getElementById("teamCode").value.trim();
@@ -100,6 +102,8 @@ async function joinGame() {
     message.textContent = "Invalid team name or access code.";
     return;
   }
+
+  currentTeamId = data;
 
   document.getElementById("login").style.display = "none";
   document.getElementById("game").style.display = "block";
