@@ -162,7 +162,26 @@ async function createTeam() {
   }
 
   message.textContent = "Game started successfully!";
+  } 
+  async function generateNews() {
+  const message = document.getElementById("gameMessage");
+
+  message.textContent = "Generating market news...";
+
+  const { data, error } = await supabaseClient.rpc("generate_random_news");
+
+  if (error) {
+    message.textContent = error.message;
+    return;
   }
-      </script> 
+
+  if (!data || !data.title) {
+    message.textContent = "No more news events available.";
+    return;
+  }
+
+  message.textContent = "News applied: " + data.title;
+  }
+</script> 
 </body>
 </html>
