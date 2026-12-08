@@ -59,7 +59,12 @@ button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;
 <div class="notice">DEMO PREVIEW — Virtual money only. No real trading.</div>
 <h2 style="margin-top:22px">Your Balance</h2>
 <h1 id="balance">$10,000.00</h1>
-<p class="muted">Virtual starting capital</p>
+<p class="muted">Virtual starting capital</p> 
+  
+<h2>Total Portfolio Value</h2>
+<h1 id="totalValue">$9,998.80</h1>
+<p class="muted">Cash Balance + Crypto Holdings</p>
+  
 <h2>Crypto Market</h2>
 <div id="market"></div> 
   
@@ -142,6 +147,7 @@ async function joinGame() {
   await loadTeamBalance();
 showMarket();
 await loadPortfolio();
+await loadTotalValue();
 }
 
 
@@ -196,6 +202,8 @@ async function buyCrypto() {
   message.textContent = data;
   document.getElementById("tradeQuantity").value = "";
   await loadTeamBalance();
+  await loadPortfolio();
+await loadTotalValue();
 }
   
 async function sellCrypto() {
@@ -224,6 +232,8 @@ async function sellCrypto() {
   message.textContent = data;
   document.getElementById("tradeQuantity").value = "";
   await loadTeamBalance();
+  await loadPortfolio();
+await loadTotalValue();
 }
  
 async function loadPortfolio() {
@@ -254,6 +264,23 @@ async function loadPortfolio() {
       </strong>
     </div>
   `).join("");
+}
+
+async function loadTotalValue() {
+  const { data, error } = await supabaseClient.rpc("get_total_value_secure", {
+    p_token: currentSessionToken
+  });
+
+  if (error) {
+    document.getElementById("totalValue").textContent = "Unavailable";
+    return;
+  }
+
+  document.getElementById("totalValue").textContent =
+    "$" + Number(data).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
 }
   
 </script>
