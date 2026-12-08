@@ -52,7 +52,9 @@ button {
   <div id="adminBox" hidden>
     <h2>Welcome, Manager</h2>
     <p>Admin access verified.</p>
-    <button onclick="logout()">LOG OUT</button>
+    <button onclick="logout()">LOG OUT</button> 
+    <div id="team-management" style="display:block; margin:20px; padding:15px; border:1px solid #888;">
+    </div>
   </div>
 
   <p id="message"></p>
@@ -95,6 +97,7 @@ async function login() {
 
   document.getElementById("loginBox").hidden = true;
   document.getElementById("adminBox").hidden = false;
+  document.getElementById("team-management").style.display = "block";
   message.textContent = "Login successful.";
 }
 
@@ -102,9 +105,44 @@ async function logout() {
   await supabaseClient.auth.signOut();
   document.getElementById("loginBox").hidden = false;
   document.getElementById("adminBox").hidden = true;
+  document.getElementById("team-management").style.display = "none";
   document.getElementById("password").value = "";
   document.getElementById("message").textContent = "Logged out.";
 }
-</script>
+</script> 
+  <div id="team-management" style="display:none; margin:20px; padding:15px; border:1px solid #888;">
+  <h2>Create New Team</h2>
+  <input id="teamName" type="text" placeholder="Team Name">
+  <input id="teamCode" type="text" placeholder="Team Access Code">
+  <button onclick="createTeam()">CREATE TEAM</button>
+  <p id="teamMessage"></p>
+</div>
+
+<script>
+async function createTeam() {
+  const name = document.getElementById("teamName").value.trim();
+  const code = document.getElementById("teamCode").value.trim();
+  const message = document.getElementById("teamMessage");
+
+  if (!name || code.length < 4) {
+    message.textContent = "Enter a team name and a code of at least 4 characters.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc("create_team", {
+    p_name: name,
+    p_access_code: code
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Team created successfully!";
+  document.getElementById("teamName").value = "";
+  document.getElementById("teamCode").value = "";
+}
+      </script> 
 </body>
 </html>
