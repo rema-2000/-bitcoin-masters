@@ -105,7 +105,10 @@ button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;
   
 <h2>Crypto Market</h2>
 <div id="market"></div> 
-  
+  <h2>MARKET NEWS</h2>
+<div class="card" id="newsBox">
+  Waiting for market news...
+</div>
 <h2>Trade Crypto</h2>
 
 <div class="card">
@@ -186,8 +189,32 @@ async function joinGame() {
 showMarket();
 await loadPortfolio();
 await loadTotalValue();
-}
+await loadLatestNews();
+} 
+async function loadLatestNews() {
+  const box = document.getElementById("newsBox");
 
+  const { data, error } = await supabaseClient.rpc("get_latest_news");
+
+  if (error) {
+    box.textContent = "Unable to load market news.";
+    return;
+  }
+
+  if (!data || !data.title) {
+    box.textContent = "Waiting for market news...";
+    return;
+  }
+
+  const impact = Number(data.impact_percent);
+  const direction = impact > 0 ? "UP" : "DOWN";
+
+  box.innerHTML = `
+    <h3>${data.title}</h3>
+    <p>${data.content}</p>
+    <p>${data.asset_symbol} ${direction} ${impact}%</p>
+  `;
+}
 
 async function loadTeamBalance() {
   const { data, error } = await supabaseClient.rpc("get_team_balance_secure", {
