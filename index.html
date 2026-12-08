@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitcoin Masters</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#111c30;border-bottom:1px solid #26354d}
+h1{margin:0;color:#55d6a3;font-size:25px}
+header p{color:#9aabc2;font-size:13px}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:#152238;border:1px solid #293b56;border-radius:15px;padding:20px;margin-bottom:16px}
+h2{font-size:19px;margin-top:0}
+input{width:100%;padding:14px;border-radius:9px;border:1px solid #43536b;background:#0b1220;color:white;font-size:16px;margin:10px 0}
+button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;font-weight:bold;width:100%;font-size:15px;margin-top:8px}
+.secondary{background:#263b58;color:white}
+.muted{color:#9aabc2;font-size:13px}
+.coin{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #293b56}
+.green{color:#55d6a3}
+.notice{background:#27364c;padding:12px;border-radius:9px;color:#d7e4f5;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>₿ BITCOIN MASTERS</h1>
+<p>VIRTUAL CRYPTO TRADING ARENA</p>
+</header>
+
+<main>
+<div class="card" id="login">
+<h2>Welcome, Trader!</h2>
+<p class="muted">Enter your team access code to join the game.</p>
+<input id="teamCode" placeholder="Example: TEAM01">
+<button onclick="joinGame()">ENTER GAME</button>
+<p class="muted" id="message"></p>
+</div>
+
+<div class="card" id="game" style="display:none">
+<h2 id="teamTitle">Team Dashboard</h2>
+<div class="notice">DEMO PREVIEW — Virtual money only. No real trading.</div>
+<h2 style="margin-top:22px">Your Balance</h2>
+<h1 id="balance">$10,000.00</h1>
+<p class="muted">Virtual starting capital</p>
+<h2>Crypto Market</h2>
+<div id="market"></div>
+<button class="secondary" onclick="location.reload()">EXIT DEMO</button>
+</div>
+
+<div class="card">
+<h2>Game Information</h2>
+<p class="muted">4 virtual currencies · 30 minutes · Team competition</p>
+<p class="muted">BTC · ETH · SOL · ADA</p>
+</div>
+</main>
+
+<script>
+const coins=[
+{name:"Bitcoin",symbol:"BTC",price:60000},
+{name:"Ethereum",symbol:"ETH",price:3000},
+{name:"Solana",symbol:"SOL",price:150},
+{name:"Cardano",symbol:"ADA",price:0.5}
+];
+
+function joinGame(){
+const code=document.getElementById("teamCode").value.trim();
+if(!code){
+document.getElementById("message").textContent="Please enter a team code.";
+return;
+}
+document.getElementById("login").style.display="none";
+document.getElementById("game").style.display="block";
+document.getElementById("teamTitle").textContent=code+" Dashboard";
+showMarket();
+}
+
+function showMarket(){
+document.getElementById("market").innerHTML=coins.map(c=>
+`<div class="coin">
+<span>${c.name} (${c.symbol})</span>
+<strong>$${c.price.toLocaleString("en-US")}</strong>
+</div>`).join("");
+}
+</script>
+</body>
+</html>
