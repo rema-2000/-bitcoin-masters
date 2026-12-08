@@ -109,9 +109,27 @@ async function joinGame() {
   document.getElementById("game").style.display = "block";
   document.getElementById("teamTitle").textContent = name + " Dashboard";
 
-  showMarket();
+  await loadTeamBalance();
+showMarket();
 }
 
+async function loadTeamBalance() {
+  const { data, error } = await supabaseClient.rpc("get_team_balance", {
+    p_team_id: currentTeamId
+  });
+
+  if (error) {
+    document.getElementById("balance").textContent = "Balance unavailable";
+    return;
+  }
+
+  document.getElementById("balance").textContent =
+    "$" + Number(data).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+}
+  
 function showMarket(){
 document.getElementById("market").innerHTML=coins.map(c=>
 `<div class="coin">
