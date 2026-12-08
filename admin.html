@@ -54,9 +54,13 @@ button {
     <p>Admin access verified.</p>
     <button onclick="logout()">LOG OUT</button> 
     <div id="team-management" style="display:block; margin:20px; padding:15px; border:1px solid #888;">
-    </div>
+<h2>Create New Team</h2>
+<input id="teamName" type="text" placeholder="Team Name">
+<input id="teamCode" type="text" placeholder="Team Access Code">
+<button onclick="createTeam()">CREATE TEAM</button>
+<p id="teamMessage"></p>
   </div>
-
+  </div>
   <p id="message"></p>
 </div>
 
@@ -109,14 +113,8 @@ async function logout() {
   document.getElementById("password").value = "";
   document.getElementById("message").textContent = "Logged out.";
 }
+
 </script> 
-  <div id="team-management" style="display:none; margin:20px; padding:15px; border:1px solid #888;">
-  <h2>Create New Team</h2>
-  <input id="teamName" type="text" placeholder="Team Name">
-  <input id="teamCode" type="text" placeholder="Team Access Code">
-  <button onclick="createTeam()">CREATE TEAM</button>
-  <p id="teamMessage"></p>
-</div>
 
 <script>
 async function createTeam() {
