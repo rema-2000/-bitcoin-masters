@@ -61,7 +61,33 @@ button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;
 <h1 id="balance">$10,000.00</h1>
 <p class="muted">Virtual starting capital</p>
 <h2>Crypto Market</h2>
-<div id="market"></div>
+<div id="market"></div> 
+  
+<h2>Trade Crypto</h2>
+
+<div class="card">
+  <label for="assetSelect">Select Cryptocurrency</label>
+  <select id="assetSelect">
+    <option value="BTC">Bitcoin (BTC)</option>
+    <option value="ETH">Ethereum (ETH)</option>
+    <option value="SOL">Solana (SOL)</option>
+    <option value="ADA">Cardano (ADA)</option>
+  </select>
+
+  <label for="tradeQuantity">Quantity to Buy</label>
+  <input
+    id="tradeQuantity"
+    type="number"
+    min="0.000001"
+    step="any"
+    placeholder="Enter quantity"
+  >
+
+  <button onclick="buyCrypto()">BUY</button>
+
+  <p id="tradeMessage"></p>
+</div>
+  
 <button class="secondary" onclick="location.reload()">EXIT DEMO</button>
 </div>
 
@@ -138,7 +164,36 @@ document.getElementById("market").innerHTML=coins.map(c=>
 <span>${c.name} (${c.symbol})</span>
 <strong>$${c.price.toLocaleString("en-US")}</strong>
 </div>`).join("");
+} 
+  
+async function buyCrypto() {
+  const symbol = document.getElementById("assetSelect").value;
+  const quantity = Number(document.getElementById("tradeQuantity").value);
+  const message = document.getElementById("tradeMessage");
+
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    message.textContent = "Enter a valid quantity.";
+    return;
+  }
+
+  message.textContent = "Processing purchase...";
+
+  const { data, error } = await supabaseClient.rpc("buy_asset_secure", {
+    p_token: currentSessionToken,
+    p_asset_symbol: symbol,
+    p_quantity: quantity
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = data;
+  document.getElementById("tradeQuantity").value = "";
+  await loadTeamBalance();
 }
+  
 </script>
 </body>
 </html>
