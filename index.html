@@ -17,6 +17,41 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+  async function updateGameTimer() {
+  const timer = document.getElementById("gameTimer");
+
+  const { data, error } = await supabaseClient.rpc("get_game_status");
+
+  if (error) {
+    timer.textContent = "Unable to load game timer";
+    return;
+  }
+
+  if (data.status === "lobby") {
+    timer.textContent = "Waiting for game to start...";
+    return;
+  }
+
+  if (data.status === "finished") {
+    timer.textContent = "GAME OVER";
+    return;
+  }
+
+  const endTime = new Date(data.ends_at).getTime();
+  const remaining = Math.max(0, Math.floor((endTime - Date.now()) / 1000));
+
+  const minutes = Math.floor(remaining / 60);
+  const seconds = remaining % 60;
+
+  timer.textContent = `Time Remaining: ${minutes}:${String(seconds).padStart(2, "0")}`;
+
+  if (remaining === 0) {
+    timer.textContent = "GAME OVER";
+  }
+}
+
+setInterval(updateGameTimer, 1000);
+updateGameTimer();
 </script>
 
 <style>
@@ -56,7 +91,10 @@ button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;
 
 <div class="card" id="game" style="display:none">
 <h2 id="teamTitle">Team Dashboard</h2>
-<div class="notice">DEMO PREVIEW — Virtual money only. No real trading.</div>
+<div class="notice">DEMO PREVIEW — Virtual money only. No real trading.</div> 
+  <div class="notice" id="gameTimer">
+  Waiting for game to start...
+  </div>
 <h2 style="margin-top:22px">Your Balance</h2>
 <h1 id="balance">$10,000.00</h1>
 <p class="muted">Virtual starting capital</p> 
