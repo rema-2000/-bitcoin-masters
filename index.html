@@ -46,11 +46,12 @@ button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;
 <main>
 <div class="card" id="login">
 <h2>Welcome, Trader!</h2>
-<p class="muted">Enter your team access code to join the game.</p>
-<input id="teamCode" placeholder="Example: TEAM01">
+<p class="muted">Enter your team details to join the game.</p>
+<input id="teamName" placeholder="Team Name">
+<input id="teamCode" placeholder="Team Access Code">
 <button onclick="joinGame()">ENTER GAME</button>
 <p class="muted" id="message"></p>
-</div>
+  </div>
 
 <div class="card" id="game" style="display:none">
 <h2 id="teamTitle">Team Dashboard</h2>
@@ -78,16 +79,33 @@ const coins=[
 {name:"Cardano",symbol:"ADA",price:0.5}
 ];
 
-function joinGame(){
-const code=document.getElementById("teamCode").value.trim();
-if(!code){
-document.getElementById("message").textContent="Please enter a team code.";
-return;
-}
-document.getElementById("login").style.display="none";
-document.getElementById("game").style.display="block";
-document.getElementById("teamTitle").textContent=code+" Dashboard";
-showMarket();
+async function joinGame() {
+  const name = document.getElementById("teamName").value.trim();
+  const code = document.getElementById("teamCode").value.trim();
+  const message = document.getElementById("message");
+
+  if (!name || !code) {
+    message.textContent = "Enter team name and access code.";
+    return;
+  }
+
+  message.textContent = "Checking team...";
+
+  const { data, error } = await supabaseClient.rpc("login_team", {
+    p_name: name,
+    p_access_code: code
+  });
+
+  if (error) {
+    message.textContent = "Invalid team name or access code.";
+    return;
+  }
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  document.getElementById("teamTitle").textContent = name + " Dashboard";
+
+  showMarket();
 }
 
 function showMarket(){
