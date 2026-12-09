@@ -234,7 +234,25 @@ async function createTeam() {
       <td>$${Number(team.total_value).toFixed(2)}</td>
     </tr>
   `).join("");
+  } 
+ async function resetCompetition() {
+  const message = document.getElementById("resetMessage");
+
+  if (!confirm("WARNING: This will delete all previous teams and trading records. Continue?")) {
+    return;
   }
+
+  message.textContent = "Resetting competition...";
+
+  const { data, error } = await supabaseClient.rpc("reset_competition");
+
+  if (error) {
+    message.textContent = "Reset failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "Competition reset successfully! You can now create new teams.";
+ } 
 </script> 
 </body>
 </html>
