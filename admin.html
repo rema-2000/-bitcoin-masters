@@ -67,7 +67,23 @@ button {
 <button onclick="startGame()">START GAME</button> 
   <button onclick="generateNews()">GENERATE NEWS</button>
 <p id="gameMessage"></p>
+<hr>
 
+<h2>TEAM LEADERBOARD</h2>
+
+<table style="width:100%;text-align:left">
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>Team</th>
+      <th>Cash</th>
+      <th>Total Value</th>
+    </tr>
+  </thead>
+  <tbody id="leaderboard"></tbody>
+</table>
+
+<button onclick="loadLeaderboard()">REFRESH RANKING</button>
 </div>
 <p id="message"></p>
   </div>
@@ -181,6 +197,38 @@ async function createTeam() {
   }
 
   message.textContent = "News applied: " + data.title;
+  } 
+  async function loadLeaderboard() {
+  const table = document.getElementById("leaderboard");
+
+  table.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
+
+  const { data, error } = await supabaseClient.rpc("get_leaderboard");
+
+  if (error) {
+    table.innerHTML = "<tr><td colspan='4'>" + error.message + "</td></tr>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    table.innerHTML = "<tr><td colspan='4'>No teams found.</td></tr>";
+    return;
+  }
+
+  table.innerHTML = data.map((team, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${String(team.team_name).replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[c])}</td>
+      <td>$${Number(team.cash).toFixed(2)}</td>
+      <td>$${Number(team.total_value).toFixed(2)}</td>
+    </tr>
+  `).join("");
   }
 </script> 
 </body>
