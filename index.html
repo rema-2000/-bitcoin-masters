@@ -186,10 +186,28 @@ async function joinGame() {
 
   message.textContent = "Checking team...";
 
-  const { data, error } = await supabaseClient.rpc("login_team_secure", {
-    p_name: name,
-    p_access_code: code
-  });
+  const { data, error } = await Promise.race([
+  let result;
+
+try {
+  result = await Promise.race([
+    supabaseClient.rpc("login_team_secure", {
+      p_name: name,
+      p_access_code: code
+    }),
+    new Promise((_, reject) =>
+      setTimeout(
+        () => reject(new Error("Connection timed out. Please try again.")),
+        15000
+      )
+    )
+  ]);
+} catch (err) {
+  message.textContent = err.message;
+  return;
+}
+
+const { data, error } = result;
 
   if (error) {
     message.textContent = error.message;
