@@ -153,6 +153,15 @@ button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;
 </main>
 
 <script>
+  let currentSessionToken = null;
+
+const SUPABASE_URL = "https://joegjyiflzfcftwccfrn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_g1emACvAtpAoQ8-4vROA3A_U0J8nPcB";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 let coins = [];
 
 async function loadMarketPrices() {
