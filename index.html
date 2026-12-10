@@ -601,21 +601,68 @@ async function loadPortfolio() {
     return;
   }
 
-  portfolio.innerHTML = data.map(item => `
-    <div class="coin">
-      <span>
-        ${item.asset_name} (${item.symbol})
-        <br>
-        Quantity: ${Number(item.quantity).toLocaleString("en-US")}
-      </span>
-      <strong>
-        $${Number(item.market_value).toLocaleString("en-US", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        })}
-      </strong>
+  if (!data || data.length === 0) {
+    portfolio.innerHTML = `
+      <div style="
+        padding:20px;
+        text-align:center;
+        background:#0d1b2e;
+        border:1px solid #304968;
+        border-radius:12px;
+        color:#9aabc2;
+      ">
+        Your portfolio is empty.
+        <p style="font-size:12px;margin-bottom:0;">
+          Buy cryptocurrency to see your holdings here.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  portfolio.innerHTML = `
+    <div style="
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+      gap:12px;
+    ">
+      ${data.map(item => `
+        <div style="
+          padding:17px;
+          background:#0d1b2e;
+          border:1px solid #304968;
+          border-radius:12px;
+        ">
+          <div style="color:#f4f7fc;font-weight:bold;font-size:15px;">
+            ${item.asset_name}
+          </div>
+
+          <div style="color:#7189a6;font-size:12px;margin-top:4px;">
+            ${item.symbol}
+          </div>
+
+          <div style="margin-top:15px;color:#9aabc2;font-size:12px;">
+            QUANTITY
+          </div>
+
+          <div style="color:#e7f0fc;font-size:16px;font-weight:bold;">
+            ${Number(item.quantity).toLocaleString("en-US")}
+          </div>
+
+          <div style="margin-top:12px;color:#9aabc2;font-size:12px;">
+            MARKET VALUE
+          </div>
+
+          <div style="color:#55d6a3;font-size:20px;font-weight:bold;">
+            $${Number(item.market_value).toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            })}
+          </div>
+        </div>
+      `).join("")}
     </div>
-  `).join("");
+  `;
 }
 
 async function loadTotalValue() {
