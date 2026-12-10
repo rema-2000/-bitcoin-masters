@@ -314,15 +314,42 @@ style="display:block;text-align:center;background:#087eae;color:white;padding:14
       margin:0;
     ">Live virtual market price</p>
   </div>
+<label for="tradeQuantity">Quantity</label>
+<input
+  id="tradeQuantity"
+  type="number"
+  min="0.000001"
+  step="any"
+  placeholder="Enter quantity"
+  oninput="updateTradeEstimate()"
+>
 
-  <label for="tradeQuantity">Quantity</label>
-  <input
-    id="tradeQuantity"
-    type="number"
-    min="0.000001"
-    step="any"
-    placeholder="Enter quantity"
-  >
+<!-- TRADE ESTIMATE -->
+<div style="
+  background:#0d1b2e;
+  border:1px solid #304968;
+  border-radius:12px;
+  padding:16px;
+  margin:15px 0;
+">
+  <h3 style="margin:0 0 14px;color:#f4f7fc;">
+    ESTIMATED TRADE
+  </h3>
+
+  <p style="color:#9aabc2;font-size:13px;">Trade Value</p>
+  <strong id="estimateValue">$0.00</strong>
+
+  <p style="color:#9aabc2;font-size:13px;">Trading Fee (0.1%)</p>
+  <strong id="estimateFee" style="color:#ffbf69;">$0.00</strong>
+
+  <div style="border-top:1px solid #304968;margin-top:14px;padding-top:12px;">
+    <p style="color:#9aabc2;font-size:13px;">BUY Total (Including Fee)</p>
+    <strong id="estimateBuyTotal" style="color:#55d6a3;font-size:22px;">$0.00</strong>
+
+    <p style="color:#9aabc2;font-size:13px;margin-top:12px;">SELL Proceeds (After Fee)</p>
+    <strong id="estimateSellTotal" style="color:#ff7373;font-size:22px;">$0.00</strong>
+  </div>
+</div>
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px;">
 
@@ -573,7 +600,35 @@ function showMarket() {
   });
 
   nameBox.textContent = selectedCoin.name + " (" + selectedCoin.symbol + ")";
-    }
+    updateTradeEstimate();
+    } 
+  function updateTradeEstimate() {
+  const quantity = Number(document.getElementById("tradeQuantity").value);
+  const symbol = document.getElementById("assetSelect").value;
+
+  const coin = coins.find(c => c.symbol === symbol);
+
+  if (!coin || !Number.isFinite(quantity) || quantity <= 0) {
+    document.getElementById("estimateValue").textContent = "$0.00";
+    document.getElementById("estimateFee").textContent = "$0.00";
+    document.getElementById("estimateBuyTotal").textContent = "$0.00";
+    document.getElementById("estimateSellTotal").textContent = "$0.00";
+    return;
+  }
+
+  const value = quantity * Number(coin.price);
+  const fee = value * 0.001;
+
+  const money = amount => "$" + amount.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  document.getElementById("estimateValue").textContent = money(value);
+  document.getElementById("estimateFee").textContent = money(fee);
+  document.getElementById("estimateBuyTotal").textContent = money(value + fee);
+  document.getElementById("estimateSellTotal").textContent = money(value - fee);
+  }
   
 async function buyCrypto() {
   const symbol = document.getElementById("assetSelect").value;
