@@ -448,12 +448,33 @@ async function loadTeamBalance() {
 }
   
 function showMarket(){
-document.getElementById("market").innerHTML=coins.map(c=>
-`<div class="coin">
-<span>${c.name} (${c.symbol})</span>
-<strong>$${c.price.toLocaleString("en-US")}</strong>
-</div>`).join("");
-} 
+  document.getElementById("market").innerHTML = coins.map(c => `
+    <div class="coin" style="
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:center;
+      gap:10px;
+      padding:18px;
+      background:#0d1b2e;
+      border:1px solid #304968;
+      border-radius:12px;
+      min-height:105px;
+    ">
+      <span style="color:#a9bad0;font-size:14px;">
+        ${c.name}
+      </span>
+
+      <strong style="color:#55d6a3;font-size:20px;">
+        $${c.price.toLocaleString("en-US")}
+      </strong>
+
+      <span style="color:#7189a6;font-size:12px;">
+        ${c.symbol}
+      </span>
+    </div>
+  `).join("");
+}
   
 async function buyCrypto() {
   const symbol = document.getElementById("assetSelect").value;
