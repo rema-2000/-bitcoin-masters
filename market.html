@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitcoin Masters - Market Monitor</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #0b1220;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #111c30;
+  padding: 22px;
+  border-bottom: 1px solid #26354d;
+}
+
+header h1 { margin: 0; color: #54b7e8; }
+header p { color: #9eacc2; }
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 18px;
+}
+
+.status {
+  background: #15243a;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+#gameStatus { color: #4ade80; font-weight: bold; }
+
+.assets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.asset {
+  background: #15243a;
+  border: 1px solid #26354d;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.asset h3 { margin: 0 0 12px; color: #9eacc2; }
+.price { font-size: 22px; font-weight: bold; }
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+  gap: 16px;
+}
+
+.chart-card {
+  background: #15243a;
+  border: 1px solid #26354d;
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.chart-card h2 { color: #54b7e8; font-size: 18px; }
+
+.chart {
+  width: 100%;
+  height: 250px;
+}
+
+.chart-note {
+  color: #9eacc2;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.news {
+  background: #15243a;
+  padding: 18px;
+  border-radius: 10px;
+  margin-top: 22px;
+}
+
+.news h2 { color: #54b7e8; }
+
+.news-item {
+  border-bottom: 1px solid #26354d;
+  padding: 12px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #8292a8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>BITCOIN MASTERS</h1>
+  <p>LIVE VIRTUAL MARKET MONITOR</p>
+</header>
+
+<main>
+
+  <section class="status">
+    <div>GAME STATUS: <span id="gameStatus">Loading...</span></div>
+    <div>TIME REMAINING: <strong id="timer">--:--</strong></div>
+    <div>LAST UPDATE: <strong id="lastUpdate">--</strong></div>
+  </section>
+
+  <h2>MARKET PRICES</h2>
+  <section class="assets" id="assets">
+    Loading market...
+  </section>
+
+  <h2>LIVE CANDLESTICK CHARTS</h2>
+  <section class="charts">
+    <div class="chart-card">
+      <h2>Bitcoin (BTC)</h2>
+      <div id="chart-BTC" class="chart"></div>
+      <div class="chart-note" id="note-BTC">Loading candles...</div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Ethereum (ETH)</h2>
+      <div id="chart-ETH" class="chart"></div>
+      <div class="chart-note" id="note-ETH">Loading candles...</div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Solana (SOL)</h2>
+      <div id="chart-SOL" class="chart"></div>
+      <div class="chart-note" id="note-SOL">Loading candles...</div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Cardano (ADA)</h2>
+      <div id="chart-ADA" class="chart"></div>
+      <div class="chart-note" id="note-ADA">Loading candles...</div>
+    </div>
+  </section>
+
+  <section class="news">
+    <h2>LATEST MARKET NEWS</h2>
+    <div id="newsList">Loading news...</div>
+  </section>
+
+</main>
+
+<footer>
+  BITCOIN MASTERS — VIRTUAL MARKET ONLY
+</footer>
+
+<script>
+const SUPABASE_URL = "https://joegjyiflzfcftwccfrn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_g1emACvAtpAoQ8-4vROA3A_U0J8nPcB";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const symbols = ["BTC", "ETH", "SOL", "ADA"];
+const charts = {};
+const series = {};
+
+function createCharts() {
+  symbols.forEach(symbol => {
+    const container = document.getElementById("chart-" + symbol);
+
+    charts[symbol] = LightweightCharts.createChart(container, {
+      width: container.clientWidth,
+      height: 250,
+      layout: {
+        background: { color: "#15243a" },
+        textColor: "#d1d9e6"
+      },
+      grid: {
+        vertLines: { color: "#26354d" },
+        horzLines: { color: "#26354d" }
+      },
+      rightPriceScale: {
+        borderColor: "#26354d"
+      },
+      timeScale: {
+        borderColor: "#26354d",
+        timeVisible: true,
+        secondsVisible: false
+      }
+    });
+
+    series[symbol] = charts[symbol].addCandlestickSeries({
+      upColor: "#16a36a",
+      downColor: "#dc5b5b",
+      borderUpColor: "#16a36a",
+      borderDownColor: "#dc5b5b",
+      wickUpColor: "#16a36a",
+      wickDownColor: "#dc5b5b"
+    });
+
+    new ResizeObserver(() => {
+      charts[symbol].applyOptions({
+        width: container.clientWidth
+      });
+    }).observe(container);
+  });
+}
+
+async function loadPrices() {
+  const { data, error } = await db
+    .from("assets")
+    .select("symbol,name,price");
+
+  if (error) {
+    document.getElementById("assets").textContent =
+      "Unable to load prices: " + error.message;
+    return;
+  }
+
+  document.getElementById("assets").innerHTML = data.map(asset => `
+    <div class="asset">
+      <h3>${asset.name} (${asset.symbol})</h3>
+      <div class="price">$${Number(asset.price).toLocaleString(
+        "en-US",
+        { maximumFractionDigits: 4 }
+      )}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("lastUpdate").textContent =
+    new Date().toLocaleTimeString();
+}
+
+async function loadCandles() {
+  for (const symbol of symbols) {
+    const { data, error } = await db
+      .from("market_candles")
+      .select("candle_time,open_price,high_price,low_price,close_price")
+      .eq("asset_symbol", symbol)
+      .order("candle_time", { ascending: true });
+
+    if (error) {
+      document.getElementById("note-" + symbol).textContent =
+        "Chart error: " + error.message;
+      continue;
+    }
+
+    const candles = data.map(c => ({
+      time: Math.floor(new Date(c.candle_time).getTime() / 1000),
+      open: Number(c.open_price),
+      high: Number(c.high_price),
+      low: Number(c.low_price),
+      close: Number(c.close_price)
+    }));
+
+    series[symbol].setData(candles);
+
+    document.getElementById("note-" + symbol).textContent =
+      candles.length > 1
+        ? candles.length + " candles · 1-minute intervals"
+        : "Waiting for more price movements...";
+  }
+}
+
+async function loadGameStatus() {
+  const { data, error } = await db.rpc("get_game_status");
+
+  if (error || !data) {
+    document.getElementById("gameStatus").textContent = "Unavailable";
+    return;
+  }
+
+  document.getElementById("gameStatus").textContent =
+    String(data.status || "Unknown").toUpperCase();
+
+  if (data.status === "running" && data.ends_at) {
+    const remaining = Math.max(
+      0,
+      Math.floor((new Date(data.ends_at).getTime() - Date.now()) / 1000)
+    );
+
+    document.getElementById("timer").textContent =
+      String(Math.floor(remaining / 60)).padStart(2, "0") +
+      ":" +
+      String(remaining % 60).padStart(2, "0");
+  } else {
+    document.getElementById("timer").textContent = "--:--";
+  }
+}
+
+async function loadNews() {
+  const { data, error } = await db.rpc("get_latest_news");
+
+  const area = document.getElementById("newsList");
+
+  if (error || !data || (Array.isArray(data) && data.length === 0)) {
+    area.textContent = "No market news available.";
+    return;
+  }
+
+  const news = Array.isArray(data) ? data[0] : data;
+
+  if (!news || !news.title) {
+    area.textContent = "No market news available.";
+    return;
+  }
+
+  area.innerHTML = "";
+
+  const item = document.createElement("div");
+  item.className = "news-item";
+
+  const title = document.createElement("strong");
+  title.textContent = news.title;
+
+  const content = document.createElement("p");
+  content.textContent = news.content || "";
+
+  item.append(title, content);
+  area.appendChild(item);
+}
+
+async function refreshMarket() {
+  await loadPrices();
+  await loadCandles();
+  await loadGameStatus();
+  await loadNews();
+}
+
+createCharts();
+refreshMarket();
+
+setInterval(refreshMarket, 10000);
+setInterval(loadGameStatus, 1000);
+</script>
+
+</body>
+  </html>
+  
