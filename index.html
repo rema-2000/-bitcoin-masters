@@ -284,12 +284,36 @@ style="display:block;text-align:center;background:#087eae;color:white;padding:14
   <p class="muted">Buy and sell cryptocurrencies using virtual funds.</p>
 
   <label for="assetSelect">Select Cryptocurrency</label>
-  <select id="assetSelect" style="width:100%;padding:14px;margin:10px 0;background:#0b1628;color:white;border:1px solid #405675;border-radius:10px;font-size:16px;">
+<select id="assetSelect" onchange="updateSelectedAssetPrice()" style="width:100%;padding:14px;margin:10px 0;background:#0b1628;color:white;border:1px solid #405675;border-radius:10px;font-size:16px;">;">
     <option value="BTC">Bitcoin (BTC)</option>
     <option value="ETH">Ethereum (ETH)</option>
     <option value="SOL">Solana (SOL)</option>
     <option value="ADA">Cardano (ADA)</option>
   </select>
+
+  <!-- SELECTED ASSET PRICE -->
+  <div id="selectedAssetPrice" style="
+    background:#0d1b2e;
+    border:1px solid #304968;
+    border-left:4px solid #35d5a0;
+    border-radius:10px;
+    padding:15px;
+    margin:12px 0 18px;
+  ">
+    <p style="color:#9aabc2;font-size:12px;margin:0;">
+      CURRENT ASSET PRICE
+    </p>
+    <h2 id="currentAssetPrice" style="
+      color:#55d6a3;
+      font-size:24px;
+      margin:7px 0;
+    ">Loading price...</h2>
+    <p id="currentAssetName" style="
+      color:#9aabc2;
+      font-size:12px;
+      margin:0;
+    ">Live virtual market price</p>
+  </div>
 
   <label for="tradeQuantity">Quantity</label>
   <input
@@ -499,7 +523,7 @@ async function loadTeamBalance() {
     });
 }
   
-function showMarket(){
+function showMarket() {
   document.getElementById("market").innerHTML = coins.map(c => `
     <div class="coin" style="
       display:flex;
@@ -518,7 +542,10 @@ function showMarket(){
       </span>
 
       <strong style="color:#55d6a3;font-size:20px;">
-        $${c.price.toLocaleString("en-US")}
+        $${Number(c.price).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 4
+        })}
       </strong>
 
       <span style="color:#7189a6;font-size:12px;">
@@ -526,7 +553,27 @@ function showMarket(){
       </span>
     </div>
   `).join("");
+
+  updateSelectedAssetPrice();
 }
+  function updateSelectedAssetPrice() {
+  const select = document.getElementById("assetSelect");
+  const priceBox = document.getElementById("currentAssetPrice");
+  const nameBox = document.getElementById("currentAssetName");
+
+  if (!select || !priceBox || !nameBox) return;
+
+  const selectedCoin = coins.find(c => c.symbol === select.value);
+
+  if (!selectedCoin) return;
+
+  priceBox.textContent = "$" + Number(selectedCoin.price).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4
+  });
+
+  nameBox.textContent = selectedCoin.name + " (" + selectedCoin.symbol + ")";
+    }
   
 async function buyCrypto() {
   const symbol = document.getElementById("assetSelect").value;
