@@ -402,8 +402,7 @@ async function joinGame() {
   await loadLatestNews();
 }
 
- 
-async function loadLatestNews() {
+ async function loadLatestNews() {
   const box = document.getElementById("newsBox");
 
   const { data, error } = await supabaseClient.rpc("get_latest_news");
@@ -419,16 +418,44 @@ async function loadLatestNews() {
   }
 
   const impact = Number(data.impact_percent);
-  const direction = impact > 0 ? "UP" : "DOWN";
+  const isPositive = impact > 0;
+  const direction = isPositive ? "PRICE INCREASE" : "PRICE DECREASE";
+  const color = isPositive ? "#55d6a3" : "#ff7272";
 
   box.innerHTML = `
-    <h3>${data.title}</h3>
-    <p>${data.content}</p>
-    <p>${data.asset_symbol} ${direction} ${impact}%</p>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="color:#9aabc2;font-size:12px;font-weight:bold;">
+          LATEST MARKET UPDATE
+        </span>
+
+        <span style="background:#20344e;color:${color};padding:6px 11px;border-radius:20px;font-size:12px;font-weight:bold;">
+          ${direction}
+        </span>
+      </div>
+
+      <h3 style="margin:0;color:#f4f7fc;font-size:19px;">
+        ${data.title}
+      </h3>
+
+      <p style="margin:0;color:#c4d2e4;line-height:1.7;">
+        ${data.content}
+      </p>
+
+      <div style="padding:12px;background:#0d1b2e;border-radius:10px;">
+        <span style="color:#9aabc2;font-size:12px;">ASSET IMPACT</span>
+        <p style="margin:5px 0 0;color:${color};font-size:20px;font-weight:bold;">
+          ${data.asset_symbol} ${impact > 0 ? "+" : ""}${impact}%
+        </p>
+      </div>
+
+    </div>
   `;
-    await loadMarketPrices();
+
+  await loadMarketPrices();
   showMarket();
-}
+ }
 
 async function loadTeamBalance() {
   const { data, error } = await supabaseClient.rpc("get_team_balance_secure", {
