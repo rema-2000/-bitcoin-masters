@@ -67,7 +67,17 @@ button {
 style="display:block;text-align:center;background:#087eae;color:white;padding:14px;margin:15px 0;border-radius:8px;text-decoration:none;font-weight:bold;">
 📊 OPEN MARKET MONITOR
     </a>
-<p>Game Duration: 5 Minutes</p>
+<div style="margin:15px 0;padding:15px;background:#16263A;border-radius:10px;">
+  <label for="gameDuration" style="display:block;margin-bottom:10px;font-weight:bold;">
+    GAME DURATION
+  </label>
+  <select id="gameDuration" style="width:100%;padding:12px;border-radius:7px;font-size:16px;">
+    <option value="5">5 Minutes</option>
+    <option value="10">10 Minutes</option>
+    <option value="15">15 Minutes</option>
+    <option value="20">20 Minutes</option>
+  </select>
+</div>
 <button onclick="startGame()">START GAME</button> 
   <button onclick="generateNews()">GENERATE NEWS</button>
 <p id="gameMessage"></p> 
@@ -174,20 +184,39 @@ async function createTeam() {
   document.getElementById("teamName").value = "";
   document.getElementById("teamCode").value = "";
 } 
-  async function startGame() {
+  
+async function startGame() {
   const message = document.getElementById("gameMessage");
+  const duration = parseInt(
+    document.getElementById("gameDuration").value,
+    10
+  );
+
+  message.textContent = "Saving game duration...";
+
+  const { error: durationError } = await supabaseClient.rpc(
+    "set_game_duration",
+    { p_minutes: duration }
+  );
+
+  if (durationError) {
+    message.textContent = durationError.message;
+    return;
+  }
 
   message.textContent = "Starting game...";
 
-  const { data, error } = await supabaseClient.rpc("start_game");
+  const { error } = await supabaseClient.rpc("start_game");
 
   if (error) {
     message.textContent = error.message;
     return;
   }
 
-  message.textContent = "Game started successfully!";
-  } 
+  message.textContent =
+    "Game started successfully! Duration: " + duration + " minutes.";
+}
+
   async function generateNews() {
   const message = document.getElementById("gameMessage");
 
