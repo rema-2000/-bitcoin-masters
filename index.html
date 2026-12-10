@@ -300,10 +300,35 @@ style="display:block;text-align:center;background:#087eae;color:white;padding:14
     placeholder="Enter quantity"
   >
 
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-    <button onclick="buyCrypto()">BUY</button>
-    <button onclick="sellCrypto()" class="secondary">SELL</button>
-  </div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px;">
+
+  <button onclick="buyCrypto()" style="
+    background:linear-gradient(135deg,#35d5a0,#159b72);
+    color:#061b16;
+    padding:16px;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:bold;
+    letter-spacing:1px;
+    box-shadow:0 4px 12px rgba(53,213,160,0.2);
+  ">
+    BUY
+  </button>
+
+  <button onclick="sellCrypto()" style="
+    background:linear-gradient(135deg,#ff7373,#d94343);
+    color:white;
+    padding:16px;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:bold;
+    letter-spacing:1px;
+    box-shadow:0 4px 12px rgba(255,90,90,0.2);
+  ">
+    SELL
+  </button>
+
+</div>
 
   <p id="tradeMessage" class="muted"></p>
 </div>
