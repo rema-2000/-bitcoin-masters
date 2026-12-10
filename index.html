@@ -60,21 +60,157 @@ updateGameTimer();
   
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px;background:#111c30;border-bottom:1px solid #26354d}
-h1{margin:0;color:#55d6a3;font-size:25px}
-header p{color:#9aabc2;font-size:13px}
-main{max-width:650px;margin:25px auto;padding:15px}
-.card{background:#152238;border:1px solid #293b56;border-radius:15px;padding:20px;margin-bottom:16px}
-h2{font-size:19px;margin-top:0}
-input{width:100%;padding:14px;border-radius:9px;border:1px solid #43536b;background:#0b1220;color:white;font-size:16px;margin:10px 0}
-button{padding:13px;border:0;border-radius:9px;background:#25bd8a;color:#071b19;font-weight:bold;width:100%;font-size:15px;margin-top:8px}
-.secondary{background:#263b58;color:white}
-.muted{color:#9aabc2;font-size:13px}
-.coin{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #293b56}
-.green{color:#55d6a3}
-.notice{background:#27364c;padding:12px;border-radius:9px;color:#d7e4f5;font-size:13px}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080f1d;
+  color: #f4f7fc;
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+header {
+  padding: 26px 20px;
+  background: linear-gradient(135deg, #111e33, #152b43);
+  border-bottom: 1px solid #263e5b;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.25);
+}
+
+h1 {
+  margin: 0;
+  color: #55d6a3;
+  font-size: 27px;
+  letter-spacing: 0.5px;
+}
+
+header p {
+  color: #a9bad0;
+  font-size: 13px;
+}
+
+main {
+  width: 100%;
+  max-width: 700px;
+  margin: 28px auto;
+  padding: 16px;
+}
+
+.card {
+  background: linear-gradient(145deg, #172942, #111f34);
+  border: 1px solid #2b415e;
+  border-radius: 17px;
+  padding: 22px;
+  margin-bottom: 19px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.20);
+}
+
+h2 {
+  font-size: 19px;
+  color: #e7f0fc;
+  margin-top: 0;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #405675;
+  background: #0b1628;
+  color: white;
+  font-size: 16px;
+  margin: 10px 0;
+  outline: none;
+  transition: 0.2s;
+}
+
+input:focus {
+  border-color: #35c99a;
+  box-shadow: 0 0 0 3px rgba(53,201,154,0.12);
+}
+
+button {
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #35d5a0, #20ae83);
+  color: #071c19;
+  font-weight: bold;
+  width: 100%;
+  font-size: 15px;
+  margin-top: 9px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+.secondary {
+  background: #263d5b;
+  color: #edf5ff;
+}
+
+.muted {
+  color: #9aabc2;
+  font-size: 13px;
+}
+
+.coin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 4px;
+  border-bottom: 1px solid #2a3d57;
+}
+
+.coin:last-child {
+  border-bottom: none;
+}
+
+.green {
+  color: #55d6a3;
+}
+
+.notice {
+  background: #20344e;
+  border: 1px solid #304968;
+  padding: 13px;
+  border-radius: 10px;
+  color: #d7e4f5;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  header {
+    padding: 20px 15px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  main {
+    margin: 15px auto;
+    padding: 12px;
+  }
+
+  .card {
+    padding: 17px;
+    border-radius: 13px;
+  }
+}
+
 </style>
 </head>
 
